@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="Expr.App/Expr.App.csproj" />
   <Project Path="Expr.core/Expr.core.csproj" />
+  <Project Path="Expr.Tests/Expr.Tests.csproj" />
 </Solution>
