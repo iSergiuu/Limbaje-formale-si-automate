@@ -37,9 +37,6 @@ public partial class MainWindow : Window
         GenerateAmbiguousView();
     }
 
-    // =========================================================================
-    // 1. ANALIZA EXPRESIEI ȘI AFIȘAREA REZULTATULUI / ERORILOR
-    // =========================================================================
     private void BtnAnalyze_Click(object sender, RoutedEventArgs e) => AnalyzeCurrentExpression();
 
     private void TxtExpression_KeyDown(object sender, KeyEventArgs e)
@@ -107,9 +104,6 @@ public partial class MainWindow : Window
         TxtErrorPointer.Visibility = Visibility.Visible;
     }
 
-    // =========================================================================
-    // 2. DESENAREA ARBORELUI DE DERIVARE ȘI AST PE CANVAS
-    // =========================================================================
     private void ChkShowAst_Click(object sender, RoutedEventArgs e) => RedrawMainTree();
 
     private void RedrawMainTree()
@@ -122,7 +116,6 @@ public partial class MainWindow : Window
 
         ParseNode treeToDraw = showAst ? _currentRoot.ToAst() : _currentRoot;
 
-        // Colectăm nodurile care au fost deja expandate în modul Pas cu Pas
         HashSet<ParseNode>? expandedNodes = null;
         if (!showAst && _visibleStepCount < _derivationSteps.Count)
         {
@@ -171,7 +164,6 @@ public partial class MainWindow : Window
         canvas.Width = Math.Max(600, maxX + 90);
         canvas.Height = Math.Max(380, maxY + 70);
 
-        // 1. Desenăm muchiile (liniile dintre părinte și copii)
         foreach (var (node, pt) in positions)
         {
             if (node.IsTerminal || !IsChildrenVisible(node)) continue;
@@ -191,7 +183,6 @@ public partial class MainWindow : Window
             }
         }
 
-        // 2. Desenăm nodurile
         foreach (var (node, pt) in positions)
         {
             bool isNonTerminal = node.Symbol is "E" or "T" or "F";
@@ -220,7 +211,7 @@ public partial class MainWindow : Window
             Canvas.SetTop(box, pt.Y - 14);
             canvas.Children.Add(box);
 
-            // Afișăm valoarea intermediară calculată lângă nod
+            // Afișăm valoarea intermediară calculată lângă nod (EV-03)
             if (showValues && node.EvaluatedValue.HasValue && (isNonTerminal || node.Children.Count == 2))
             {
                 var valBadge = new Border
@@ -246,9 +237,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // =========================================================================
-    // 3. CONTROALE PAS CU PAS PENTRU DERIVARE ȘI ARBORE
-    // =========================================================================
     private void BtnFirstStep_Click(object sender, RoutedEventArgs e)
     {
         if (_derivationSteps.Count == 0) return;
@@ -305,9 +293,6 @@ public partial class MainWindow : Window
             TxtStepStatus.Text = $"Pasul {_visibleStepCount} din {_derivationSteps.Count}";
     }
 
-    // =========================================================================
-    // 4. TAB 2: MODUL GRAMATICĂ AMBIGUĂ
-    // =========================================================================
     private void BtnGenerateAmbiguous_Click(object sender, RoutedEventArgs e) => GenerateAmbiguousView();
 
     private void BtnPresetAmbig_Click(object sender, RoutedEventArgs e)
@@ -367,9 +352,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // =========================================================================
-    // 5. TAB 3: CALCULATORUL DE BUZUNAR CU ISTORIC
-    // =========================================================================
     private void BtnCalcKey_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button b && b.Content is string txt)
@@ -423,6 +405,6 @@ public partial class MainWindow : Window
         TxtExpression.Text = TxtCalcDisplay.Text;
         ChkShowValues.IsChecked = true;
         AnalyzeCurrentExpression();
-        MainTabs.SelectedIndex = 0; // Comută pe primul Tab cu arborele
+        MainTabs.SelectedIndex = 0;
     }
 }
